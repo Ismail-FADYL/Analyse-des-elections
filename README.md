@@ -107,7 +107,3 @@ L'analyse inférentielle utilise l'intervalle de confiance, Kruskal-Wallis, Mann
 - Corrélation n'est pas causalité.
 - Les modèles décrivent des liens structurels : ils ne prévoient pas les résultats d'une prochaine élection.
 - La silhouette du clustering est modeste (0,27) : la typologie est descriptive.
-
-## Auteur
-
-[Nom et prénom] — [Module / Filière] — [Année]
