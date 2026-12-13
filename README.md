@@ -1,113 +1,131 @@
-# Élections communales 2021 au Maroc : participation et parti gagnant
+# Observatoire électoral du Maroc | 2015–2021
 
-Mini-projet d'analyse de données. Question : **qu'est-ce qui explique la participation et le choix du parti gagnant dans les communes marocaines ?**
+Projet universitaire de Data Science consacré aux élections communales. Analyse descriptive et exploratoire, historique apparié, modèles rétrospectifs, typologie exploratoire et tests statistiques. Le tableau de bord est non partisan : il ne prédit pas un futur scrutin et ne recommande aucune action électorale ciblée.
 
-Le projet fusionne les résultats par circonscription (2021) avec ceux de 2015, puis enchaîne les analyses descriptive, exploratoire, prédictive, inférentielle et prescriptive. Une application Streamlit permet d'explorer les résultats et de faire des simulations.
+## Démarrage rapide
 
-## Contenu du dossier
+Utiliser Python 3.13 (environnement de calcul testé : Python 3.13.5) et ouvrir un terminal à la racine, après extraction du ZIP. Les artefacts v2 sont déjà inclus ; il n'est pas nécessaire de réentraîner les modèles pour lancer l'application.
 
-```
-projet/
-├── code_projet.ipynb                  # Notebook complet (fusion → analyses → sauvegarde)
-├── app.py                             # Application Streamlit
-├── requirements.txt                   # Dépendances de l'application
-├── dataset_elections_maroc_complet.xlsx              # Données source 1 (communes 2015 et 2021)
-├── communes-elections-2021-circonscription-1-0.xlsx  # Données source 2 (circonscriptions 2021)
-├── dataset_many_to_one.xlsx           # Créé par le notebook (fusion)
-├── dataset_clean.xlsx                 # Créé par le notebook (données nettoyées)
-├── projet_streamlit/                  # Créé par le notebook (section 9), utilisé par l'app
-│   ├── modele_regression.joblib
-│   ├── modele_classification.joblib
-│   ├── donnees_streamlit.csv
-│   ├── priorite_regions.csv
-│   ├── communes_en_retrait.csv
-│   └── config_streamlit.json
-└── rapport/                           # Rapport LaTeX (rapport.tex + figures/)
+```bash
+python -m venv .venv
 ```
 
-## Données
+Sous Windows PowerShell :
 
-| Fichier | Contenu |
+```powershell
+.\.venv\Scripts\Activate.ps1
+```
+
+Sous Linux/macOS : `source .venv/bin/activate`.
+
+```bash
+python -m pip install -r requirements.txt
+streamlit run projet_streamlit/app.py
+```
+
+Ouvrir l'adresse locale affichée par Streamlit (habituellement `http://localhost:8501`). Aucun compte, API payante ni service externe n'est nécessaire. Les liens documentaires externes sont facultatifs. Si l'installation échoue, vérifier la version de Python et que l'environnement virtuel est actif.
+
+## Notebook et reproductibilité
+
+```bash
+jupyter lab
+```
+
+Ouvrir `code_projet.ipynb` depuis la racine et exécuter toutes les cellules. Par défaut, le notebook réutilise les artefacts fournis, rejoue la fusion en mémoire, contrôle les taux des sources et affiche les résultats. Mettre `RECALCULER = True` pour réentraîner ou lancer :
+
+```bash
+python projet_streamlit/entrainement.py
+```
+
+Les nouveaux fichiers sont écrits exclusivement dans `projet_streamlit/artefacts_v2/`. Redémarrer Streamlit après un réentraînement pour renouveler ses caches. Les anciens modèles et CSV restent présents pour assurer la conservation de l'archive, mais ne sont plus utilisés pour les scores, les prédictions et les diagnostics (sauf `donnees_streamlit.csv`, source analytique historique immuable). Les modèles v2 sont générés avec scikit-learn 1.8.0 ; l'application vérifie cette version avant le simulateur. Les anciennes versions 1.7.2 ne sont pas chargées.
+
+## Arborescence
+
+```text
+Analyse-des-elections/
+├── code_projet.ipynb                 # Notebook corrigé et exécuté
+├── README.md
+├── requirements.txt
+├── CHANGELOG.md
+├── VALIDATION.md
+├── SHA256_ORIGINAUX.json
+├── .gitignore
+├── .streamlit/config.toml
+├── communes-elections-2021-circonscription-1-0.xlsx
+├── dataset_elections_maroc_complet.xlsx
+├── dataset_many_to_one.xlsx
+├── dataset_clean.xlsx
+├── projet_streamlit/
+│   ├── app.py                        # Neuf pages
+│   ├── analyse.py                    # Calculs communs au notebook et à l'app
+│   ├── entrainement.py               # Entraînement et export reproductibles
+│   ├── donnees_streamlit.csv         # Source analytique historique, inchangée
+│   ├── config_streamlit.json         # Configuration historique (non utilisée)
+│   ├── modele_regression.joblib      # Modèle historique (non utilisé)
+│   ├── modele_classification.joblib  # Modèle historique (non utilisé)
+│   ├── communes_en_retrait.csv       # Export historique (non utilisé)
+│   ├── priorite_regions.csv          # Export historique (non utilisé)
+│   └── artefacts_v2/
+│       ├── resultats.json
+│       ├── regression.joblib
+│       ├── classification.joblib
+│       ├── regression_oof.csv
+│       ├── residus_oof.csv
+│       └── clusters.csv
+└── tests/
+    ├── test_integrite.py
+    ├── test_analyse.py
+    ├── test_interface.py
+    └── verifier_streamlit.py
+```
+
+Le répertoire `.git` et les checkpoints ont été retirés de cette archive de livraison. Le `.gitignore` empêche de nouveaux ajouts accidentels de données volumineuses ; il ne réécrit pas l'historique Git d'un dépôt existant. Tous les fichiers de données d'origine sont inclus dans le ZIP.
+
+## Navigation de l'application
+
+| Page | Fonction |
 |---|---|
-| `communes-elections-2021-circonscription-1-0.xlsx` (feuille `données`) | 21 584 circonscriptions, 58 colonnes (Tafra / elections.ma) |
-| `dataset_elections_maroc_complet.xlsx` (feuille `06_Communes_2015_2021`) | 1 503 communes pour 2015 et 2021, 63 colonnes |
+| Tableau de bord | KPI, repères officiels, agrégations distinctes |
+| Exploration | Filtres région, province, type ; distributions, sièges, corrélations, export de sélection |
+| Comparaison 2015–2021 | Évolution et transitions des premiers partis ; exclusions explicites |
+| Modèles prédictifs | Scores hors échantillon, erreur, confusion et plis |
+| Simulateur | Démonstration rétrospective ; refus si historique absent |
+| Typologie | Profils, silhouette, ACP et recherche de commune |
+| Tests statistiques | IC, Kruskal-Wallis, Mann-Whitney, khi-deux, Wilcoxon |
+| Analyse prescriptive | Diagnostic descriptif sous un seuil et résidus hors échantillon |
+| Méthodologie et limites | Provenance, audit, sources et limites |
 
-Les deux fichiers sont fusionnés sur `idCommune` (relation plusieurs-à-un). Après nettoyage : **21 582 circonscriptions, 1 503 communes, 12 régions**. Les deux fichiers Excel doivent se trouver dans le même dossier que le notebook.
+## Résultats vérifiés
 
-## Installation
+- 21 582 circonscriptions analytiques, 1 503 communes, 12 régions. 1 143 communes rurales (76,05 % des communes, et non 71,9 %) ; participation moyenne rurale : 71,89 %. La moyenne H/M sur les taux disponibles est 59,78 %.
+- Moyenne par commune (1 497 taux 2021 disponibles sur 1 503 communes) : 69,04 % ; par circonscription : 70,00 %. Moyenne des communes pondérée par les sièges : 67,30 % ; moyenne des circonscriptions pondérée par les sièges : 65,83 %. Le taux officiel annoncé le 8 septembre 2021 est 50,18 % pour le triple scrutin.
+- 6 communes / 41 circonscriptions sans historique apparié. Les comparaisons historiques utilisent 1 497 communes ; les modèles historiques, 21 541 circonscriptions. Les six communes restent incluses dans les descriptions 2021 par circonscription. Leur taux communal 2021 est aussi manquant dans le classeur et imputé à 70,89 % dans le CSV ; cette valeur est désormais masquée dans la couche analytique. Les analyses utilisant le premier parti 2021 (disponible) conservent ces communes.
+- 116 circonscriptions de 3 sièges et plus : moyenne 34,04 %, contre 70,20 % pour 1–2 sièges. Les six grandes villes non appariées représentent 41 de ces 116 lignes. Le type de commune et le contexte urbain sont des facteurs de confusion possibles ; aucune causalité établie.
+- 1 364 circonscriptions sous 50 % : 597 rurales, 523 municipales, 226 urbaines, 18 de catégorie Pre (libellé exact non documenté). Oriental : 19,45 % des circonscriptions sous 50 %. Moyenne des circonscriptions sous 50 % : 42,21 % ; écart arithmétique au seuil : 7,79 points.
+- Avec scikit-learn 1.8.0 : régression linéaire R² = 0,3902 et MAE = 7,29 points ; Gradient Boosting R² = 0,3910 et MAE = 7,29 points. Scores proches. Régression logistique F1-macro = 0,3853 (prédictions hors échantillon agrégées). Le R² intra-commune de 0,5425 sur toutes les circonscriptions (0,5317 sur l'échantillon apparié) utilise les cibles observées 2021 : ce n'est ni une performance prospective ni un plafond.
+- K-means : silhouette k=4 = 0,2672 ; k=6 = 0,2755. k=4 retenu pour la lisibilité. Stabilité moyenne de 0 % et 100 % dans les deux profils compétitifs ; le Rand ajusté avec/sans `stable` vaut 0,323.
 
-Python 3.10 ou plus récent est recommandé.
+Les scores sont calculés avec la version testée 1.8.0, pas avec la version 1.9.1 citée dans l'audit initial. Les différences de version et d'agrégation des scores rendent certaines valeurs non directement comparables.
+
+## Sources, données et limites
+
+- Tafra. *Résultats des élections communales marocaines de 2021, au niveau circonscription*. Rabat, 2022. Version 1.0.0, licence CC BY 4.0 ; résultats copiés depuis elections.ma. Dictionnaire et notes inclus dans le fichier original.
+- `dataset_elections_maroc_complet.xlsx`, feuille `06_Communes_2015_2021` : classeur fourni ; provenance détaillée non certifiée au-delà de ses métadonnées.
+- [Hespress, 8 septembre 2021](https://fr.hespress.com/223506-elections-2021-un-taux-de-participation-de-5018.html) et [SNRTnews, 8 septembre 2021](https://snrtnews.com/fr/article/elections-un-taux-de-participation-encourageant-aux-regions-du-sud) : annonce du ministère de l'Intérieur, 50,18 % au niveau national et 58,30 % à Dakhla–Oued Ed-Dahab. Dans les données : 81,93 % en moyenne par circonscription à Dakhla (79,70 % par commune). Pas de comparaison directe de ces périmètres.
+- `nInscrits` est vide dans les 21 584 lignes brutes ; le dictionnaire décrit `txParticipation` sans spécifier son dénominateur. Les deux taux hors intervalle sont exclus de la couche analytique historique, conservés dans les fichiers sources. Aucun nombre d'électeurs ne peut être calculé.
+- GroupKFold 5 plis par `commune_code`, transformations ajustées dans chaque pli. La disponibilité ex ante des variables structurelles de 2021 (sièges, `nb_circ`) est supposée, pas établie. Pas de validation sur une année future ; pas de conclusion causale.
+- Le premier parti est le premier en voix ; les égalités suivent la convention historique `idxmax`, dont 120 lignes à égalité. Ce n'est pas nécessairement un parti seul élu.
+- Les tests et les IC sont exploratoires, avec dépendance spatiale possible ; pas de correction de multiplicité. Cartographie non incluse faute de référentiel géographique fiable fourni.
+
+## Vérification
 
 ```bash
-pip install -r requirements.txt
-pip install openpyxl jupyter     # pour lire et écrire les .xlsx dans le notebook
+python tests/test_integrite.py
+python tests/test_analyse.py
+python tests/test_interface.py
+python tests/verifier_streamlit.py
 ```
 
-## Utilisation
+Les trois premiers scripts ont été exécutés dans l'environnement de livraison. Le dernier nécessite une installation de Streamlit ; voir `VALIDATION.md` pour les limites exactes des essais. Les empreintes de tous les fichiers historiques Excel/CSV sont comparables avec l'archive initiale.
 
-### 1. Exécuter le notebook
-
-Ouvrir `code_projet.ipynb` et lancer **toutes les cellules** (Kernel → Restart & Run All). Il crée `dataset_many_to_one.xlsx`, `dataset_clean.xlsx` et le dossier `projet_streamlit/`.
-
-### 2. Lancer l'application
-
-```bash
-streamlit run app.py
-```
-
-L'application lit le dossier `projet_streamlit/`. Si ce dossier est absent, elle affiche un message demandant d'exécuter d'abord le notebook. Les modèles `.joblib` doivent être chargés avec la même version de scikit-learn que celle utilisée dans le notebook.
-
-### 3. Compiler le rapport
-
-```bash
-cd rapport
-pdflatex rapport.tex
-pdflatex rapport.tex     # deuxième passe pour la table des matières
-```
-
-Renseigner d'abord `\auteur`, `\module` et `\encadrant` en haut de `rapport.tex`.
-
-## Méthodes
-
-| Famille | Objectif | Modèles |
-|---|---|---|
-| Régression | Prédire la participation | Régression linéaire, Gradient Boosting |
-| Classification | Prédire le parti gagnant (RNI, PAM, PI, Autres) | Régression logistique, Random Forest |
-| Clustering | Regrouper les communes | K-means (k = 4) |
-
-Deux règles pour des résultats honnêtes :
-- **Validation croisée par commune** (`GroupKFold`, 5 plis) : une commune n'est jamais à la fois dans l'entraînement et le test.
-- **Variables connues avant le scrutin** : région, type de commune, nombre de sièges, résultats de 2015.
-
-L'analyse inférentielle utilise l'intervalle de confiance, Kruskal-Wallis, Mann-Whitney, khi-deux (V de Cramér) et Wilcoxon, sur les communes. L'analyse prescriptive compare la participation réelle à une participation attendue (Gradient Boosting) pour repérer où mobiliser.
-
-## Principaux résultats
-
-- Participation moyenne : **69 %** (IC à 95 % : 68,5 à 69,6). Rural : 71,9 %, urbain : 59,9 %.
-- Régression : R² = **0,39**, erreur moyenne de 7 points. Sans la participation de 2015, le R² tombe à 0,24.
-- Classification : F1-macro = **0,38** (régression logistique). Seulement 34,5 % des communes gardent le même gagnant entre 2015 et 2021 : le vote est volatil.
-- Clustering : 4 profils (bastions d'un parti, compétitives stables, compétitives volatiles, grandes villes peu mobilisées).
-- Prescriptif : l'Oriental est la région prioritaire (19,5 % de ses circonscriptions sous 50 % de participation).
-
-## Application Streamlit
-
-| Page | Contenu |
-|---|---|
-| Accueil | Chiffres clés et repères |
-| Exploration | Graphiques filtrables par région et type de commune |
-| Simulateur | Estimation de la participation et probabilité de chaque parti |
-| Typologie | Les 4 groupes de communes et recherche d'une commune |
-| Tests statistiques | Intervalle de confiance et tests d'hypothèses |
-| Mobilisation | Régions prioritaires et communes en retrait |
-| Méthode | Démarche, scores des modèles et limites |
-
-## Limites
-
-- Seulement deux élections (2015 et 2021) et pas de nombre d'inscrits.
-- Corrélation n'est pas causalité.
-- Les modèles décrivent des liens structurels : ils ne prévoient pas les résultats d'une prochaine élection.
-- La silhouette du clustering est modeste (0,27) : la typologie est descriptive.
-
-## Auteur
-
-[Nom et prénom] — [Module / Filière] — [Année]
+Auteur du travail initial : non renseigné dans les fichiers transmis (identité, filière et encadrement à compléter uniquement sur information confirmée).

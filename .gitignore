@@ -1,0 +1,17 @@
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.venv/
+venv/
+.env
+.streamlit/secrets.toml
+.pytest_cache/
+.mypy_cache/
+.DS_Store
+Thumbs.db
+*.log
+*.xlsx
+projet_streamlit/donnees_streamlit.csv
+projet_streamlit/artefacts_v2/*.csv
+*.joblib
+*.zip
