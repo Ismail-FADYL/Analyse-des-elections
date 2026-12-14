@@ -127,5 +127,3 @@ python tests/verifier_streamlit.py
 ```
 
 Les trois premiers scripts ont été exécutés dans l'environnement de livraison. Le dernier nécessite une installation de Streamlit ; voir `VALIDATION.md` pour les limites exactes des essais. Les empreintes de tous les fichiers historiques Excel/CSV sont comparables avec l'archive initiale.
-
-Auteur du travail initial : non renseigné dans les fichiers transmis (identité, filière et encadrement à compléter uniquement sur information confirmée).
